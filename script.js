@@ -132,5 +132,55 @@ function setupReveal() {
   items.forEach((el) => io.observe(el));
 }
 
+// Glitchy letter-by-letter build-in for the name, then a light sweep.
+// Replays on hover once the previous run has finished.
+function setupNameIntro() {
+  const el = document.querySelector(".name");
+  if (!el) return;
+  const text = el.textContent.trim();
+  el.textContent = "";
+
+  const sr = document.createElement("span");
+  sr.className = "sr-only";
+  sr.textContent = text;
+
+  const letters = document.createElement("span");
+  letters.setAttribute("aria-hidden", "true");
+  [...text].forEach((c, i) => {
+    const s = document.createElement("span");
+    s.className = "ch";
+    s.dataset.ch = c;
+    s.textContent = c;
+    s.style.setProperty("--i", i);
+    letters.appendChild(s);
+  });
+
+  const sheen = document.createElement("span");
+  sheen.className = "name-sheen";
+  sheen.setAttribute("aria-hidden", "true");
+  sheen.textContent = text;
+
+  el.style.setProperty("--n", text.length);
+  el.append(sr, letters, sheen);
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  el.classList.add("is-pending");
+  let running = false;
+  const play = () => {
+    if (running) return;
+    running = true;
+    el.classList.remove("is-animating", "is-pending");
+    void el.offsetWidth; // restart the CSS animations
+    el.classList.add("is-animating");
+  };
+  sheen.addEventListener("animationend", () => (running = false));
+  el.addEventListener("mouseenter", play);
+
+  // Wait for Poppins so the letters don't build in with the fallback font.
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(play);
+}
+
 renderProjects();
 setupReveal();
+setupNameIntro();
