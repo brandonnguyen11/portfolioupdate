@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo2Scene Gallery</title>
+<meta name="claude:search" content="A photo gallery of a single-image 3D reconstruction and real-time rendering project. It walks from a photo through depth, cutout and a solid 3D mesh, then shows four procedural worlds at every time of day, renderer debug buffers, quality presets, every control panel section, drone, polaroid and walk modes. Dark full-bleed screenshots with captions and a click-to-enlarge lightbox, like a portfolio or contact sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a portfolio showcase, confident and quiet so the renders speak
+   IDEA a photographer's contact sheet and exhibition catalogue (the app itself prints polaroids)
+   PICTURE the renders themselves, full-bleed hero, a time-of-day scrubber per world, a classic/modern wipe
+   COLOUR darkroom black ground, Versailles limestone ink, one gilt accent from the palace
+   TYPE Instrument Serif display + Inter text
+   LAYOUT hero image full width with title in its lower-left corner; sections as bands of image grids; phone stacks to one column */
+:root{color-scheme:dark;--bg:#0e0d0c;--panel:#181614;--ink:#efe7d6;--mute:#a59d8e;--line:#2c2925;--gilt:#d4ad5a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,7vw,84px)}
+h2{font-size:clamp(32px,4vw,48px)}
+h3{font-size:17px;font-weight:600;margin:0 0 4px}
+p{margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:68ch;margin-top:12px}
+.hero{position:relative;min-height:min(88svh,820px);display:grid;align-items:end;background:#000}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(8,7,6,.92))}
+.hero .wrap{position:relative;z-index:1;width:100%;padding:0 max(5vw,16px) clamp(24px,4vw,48px)}
+.hero p{color:#e6dcc8;max-width:60ch;margin-top:12px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.stats div{background:var(--bg);padding:18px max(2vw,14px)}
+.stats b{display:block;font:400 clamp(28px,3vw,38px)/1.1 "Instrument Serif",Georgia,serif;color:var(--gilt);white-space:nowrap}
+.stats span{font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto;max-width:1300px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 14px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+.grid{display:grid;gap:10px;margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+figure{margin:0;background:var(--panel);border-radius:6px;overflow:hidden}
+figure button{all:unset;cursor:zoom-in;display:block;width:100%}
+figure button:focus-visible{outline:2px solid var(--gilt);outline-offset:-2px}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;transition:transform .4s}
+figure.tall img{aspect-ratio:4/5;object-fit:contain}
+figure.sq img{aspect-ratio:1;object-fit:contain}
+.panels{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));align-items:start}
+.panels figure img{aspect-ratio:auto;object-fit:contain;background:var(--panel)}
+#panelfull figure{margin-top:24px}
+#panelfull figure img{aspect-ratio:auto}
+figure button:hover img{transform:scale(1.02)}
+figcaption{padding:10px 12px 12px;font-size:14px;color:var(--mute)}
+figcaption strong{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:24px;counter-reset:s}
+.pipe figure{position:relative}
+.pipe figure::before{counter-increment:s;content:counter(s);position:absolute;z-index:1;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--gilt);color:#1a1408;font:600 13px/26px Inter,sans-serif;text-align:center}
+@media(max-width:1000px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.world{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.world .stage{position:relative;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:zoom-in}
+.world .stage img{width:100%;height:100%;object-fit:cover}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.seg button{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gilt);color:#1a1408;border-color:var(--gilt)}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.world .side p{color:var(--mute);font-size:15px}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.thumbs figure img{aspect-ratio:16/10}
+.thumbs figcaption{padding:6px 8px 8px;font-size:13px}
+@media(max-width:820px){.world{grid-template-columns:minmax(0,1fr)}}
+.wipe{position:relative;margin-top:24px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;user-select:none;touch-action:pan-y}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wipe .top{clip-path:inset(0 0 0 var(--x,50%))}
+.wipe .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:var(--gilt);transform:translateX(-1px)}
+.wipe .tag{position:absolute;top:12px;padding:4px 10px;border-radius:4px;background:rgba(0,0,0,.65);font-size:13px}
+.wipe input{position:absolute;inset:auto 0 0;width:100%;height:44px;opacity:0;cursor:ew-resize;margin:0}
+.wipenote{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:8px}
+section+section{border-top:1px solid var(--line)}
+footer{color:var(--mute);font-size:14px}
+dialog{border:0;padding:0;background:rgba(6,5,5,.97);color:var(--ink);width:100vw;height:100vh;max-width:none;max-height:none}
+dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+dialog img{width:100%;height:100%;object-fit:contain;padding:max(2vw,8px)}
+dialog .cap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px max(3vw,12px) 16px;flex-wrap:wrap}
+dialog .cap p{max-width:80ch;color:var(--mute);font-size:15px}
+dialog .cap strong{color:var(--ink);font-weight:500;margin-right:8px}
+.ctl{display:flex;gap:6px}
+.ctl button{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:44px;min-height:44px;cursor:pointer;padding:0 14px}
+.ctl button:focus-visible{outline:2px solid var(--gilt)}
+@media(prefers-reduced-motion:reduce){figure img{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="img/hero.jpg" alt="Procedural Versailles at golden hour with the Latona fountain in front of the palace">
+  <div class="wrap">
+    <h1>Photo2Scene</h1>
+    <p>One photo in. Depth, a clean cutout and a solid 3D model out, standing in hand-built procedural worlds rendered by a physically based HDR deferred renderer in C++ and OpenGL. Every image here is a real screenshot from the app.</p>
+  </div>
+</header>
+<div class="stats">
+  <div><b>~3.3 s</b><span>photo to depth, cutout and albedo on Apple Silicon</span></div>
+  <div><b>~10 ms</b><span>GPU per frame at High, 1080p, M5 Pro</span></div>
+  <div><b>5.2M</b><span>triangles in the Versailles world</span></div>
+  <div><b>~30</b><span>GLSL shader passes in the modern pipeline</span></div>
+  <div><b>4</b><span>explorable worlds with a full day–night cycle</span></div>
+</div>
+<nav aria-label="Sections"><div class="scroll">
+  <a href="../">← Portfolio</a>  <a href="#pipeline">Photo to 3D</a><a href="#worlds">Worlds</a><a href="#subjects">Subjects in worlds</a><a href="#renderer">Renderer</a><a href="#controls">Control panel</a><a href="#modes">Drone, film and walk</a><a href="#details">Details</a><a href="#history">Where it started</a>
+</div></nav>
+<main>
+<section class="band" id="pipeline"><div class="wrap">
+  <h2>From one photo to a solid 3D subject</h2>
+  <p class="lede">Depth Anything V2 estimates depth, RT-DETR v2 finds objects, SAM 2.1 cuts them out, a Retinex step removes the photo's lighting, and TripoSR completes the hidden back. The C++ side back-projects the depth into a closed textured mesh.</p>
+  <div id="pipes"></div>
+</div></section>
+<section class="band" id="worlds"><div class="wrap">
+  <h2>Four worlds, any hour of the day</h2>
+  <p class="lede">Each world is generated in code. Pick a time to see the physically scattered sky, sun colour, shadows, stars and lanterns change together.</p>
+  <div id="worldlist"></div>
+</div></section>
+<section class="band" id="subjects"><div class="wrap">
+  <h2>The photo's subject, standing in the scene</h2>
+  <p class="lede">The reconstructed subject is lit by the world's sun and sky, casts real shadows, and can be orbited to see the AI-completed back.</p>
+  <div class="grid" data-set="subjects"></div>
+</div></section>
+<section class="band" id="renderer"><div class="wrap">
+  <h2>Classic forward renderer vs the modern deferred PBR pipeline</h2>
+  <p class="lede">Both pipelines ship in the app and switch live. Drag across the image to compare the same view.</p>
+  <div class="wipe" id="wipe">
+    <img src="img/pipeline_classic.jpg" alt="Classic pipeline render">
+    <img class="top" src="img/pipeline_modern.jpg" alt="Modern pipeline render">
+    <span class="tag" style="left:12px">Classic: Blinn-Phong, LDR, one shadow map</span>
+    <span class="tag" style="right:12px">Modern: GGX PBR, HDR, IBL, GTAO, CSM</span>
+    <div class="bar"></div>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparison position" id="wipex">
+  </div>
+  <div class="wipenote"><span>Left: classic</span><span>Right: modern</span></div>
+  <h3 style="margin-top:48px">Inside one frame: the G-buffer and lighting passes</h3>
+  <p class="lede" style="margin-top:0">The same view through each debug buffer the renderer exposes.</p>
+  <div class="grid small" data-set="debug"></div>
+  <h3 style="margin-top:48px">Quality presets</h3>
+  <p class="lede" style="margin-top:0">Presets scale render resolution, shadow resolution, AO and fog samples, grass distance and far-cascade update rate.</p>
+  <div class="grid small" data-set="presets"></div>
+</div></section>
+<section class="band" id="controls"><div class="wrap">
+  <h2>The control panel, section by section</h2>
+  <p class="lede">Every setting is a live Dear ImGui control; nothing but the shading is recomputed when a lighting or post slider moves. Each shot has one section open.</p>
+  <div id="panelfull"></div>
+  <div class="grid panels" data-set="panels"></div>
+</div></section>
+<section class="band" id="modes"><div class="wrap">
+  <h2>Drone camera, instant film and walk mode</h2>
+  <p class="lede">Fly a drone with autofocus and thin-lens depth of field, shoot a polaroid that develops dye layer by dye layer, or walk every world on foot with collision, stairs and jumping.</p>
+  <div class="grid" data-set="modes"></div>
+</div></section>
+<section class="band" id="details"><div class="wrap">
+  <h2>Close-ups and set pieces</h2>
+  <p class="lede">Hand-tuned shots of the procedural architecture, gardens, water, forests and hidden extras.</p>
+  <div class="grid big" data-set="details"></div>
+</div></section>
+<section class="band" id="history"><div class="wrap">
+  <h2>Where it started</h2>
+  <p class="lede">The first versions: a depth mesh in a simple world with Blinn-Phong lighting, a gradient sky and the ImGui control panel.</p>
+  <div class="grid" data-set="history"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Photo2Scene: CS 4361 team project. C++17, OpenGL 4.1 core, GLSL, Dear ImGui, Python, PyTorch, Hugging Face Transformers. Screenshots rendered headless from the app's command line.</div></footer>
+<dialog id="lb" aria-label="Image viewer">
+  <img id="lbimg" alt="">
+  <div class="cap"><p id="lbcap"></p><div class="ctl"><button id="lbp" aria-label="Previous">←</button><button id="lbn" aria-label="Next">→</button><button id="lbx" aria-label="Close">Close</button></div></div>
+</dialog>
+<script src="data.js"></script>
+<script>
+{
+const D = window.GALLERY;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all = [];
+const fig = (it, cls) => { const i = all.push(it) - 1; return `<figure class="${cls||it.k||''}"><button data-i="${i}" aria-label="Enlarge: ${esc(it.t)}"><img loading="lazy" src="img/${esc(it.f)}" alt="${esc(it.t)}"></button><figcaption><strong>${esc(it.t)}</strong>${esc(it.c||'')}</figcaption></figure>`; };
+document.getElementById('pipes').innerHTML = D.pipes.map(p => `<h3 style="margin-top:36px">${esc(p.name)}</h3><p class="lede" style="margin-top:0">${esc(p.note)}</p><div class="pipe">${p.steps.map(s => fig(s, 'sq')).join('')}</div>`).join('');
+document.getElementById('worldlist').innerHTML = D.worlds.map((w, wi) => `<div class="world"><div><div class="stage" data-w="${wi}" role="button" tabindex="0" aria-label="Enlarge ${esc(w.name)}"><img id="ws${wi}" src="img/${esc(w.times[2].f)}" alt="${esc(w.name)}"></div></div><div class="side"><h3>${esc(w.name)}</h3><p>${esc(w.note)}</p><div class="seg" role="group" aria-label="Time of day">${w.times.map((t, ti) => `<button data-w="${wi}" data-t="${ti}" aria-pressed="${ti===2}">${esc(t.label)}</button>`).join('')}</div><div class="thumbs">${w.shots.map(s => fig(s)).join('')}</div></div></div>`).join('');
+document.getElementById('panelfull').innerHTML = fig(D.panelFull);
+for (const g of document.querySelectorAll('[data-set]')) g.innerHTML = D[g.dataset.set].map(it => fig(it)).join('');
+const wsel = D.worlds.map(() => 2);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button');
+  if (b) { const wi = +b.dataset.w, ti = +b.dataset.t; wsel[wi] = ti; document.getElementById('ws' + wi).src = 'img/' + D.worlds[wi].times[ti].f; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); return; }
+  const st = e.target.closest('.stage');
+  if (st) { const w = D.worlds[+st.dataset.w], t = w.times[wsel[+st.dataset.w]]; openItem({f: t.f, t: w.name + ', ' + t.label, c: t.c || ''}); return; }
+  const f = e.target.closest('figure button');
+  if (f) open(+f.dataset.i);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList?.contains('stage')) e.target.click(); });
+const lb = document.getElementById('lb'), li = document.getElementById('lbimg'), lc = document.getElementById('lbcap');
+let cur = -1;
+const show = it => { li.src = 'img/' + it.f; li.alt = it.t; lc.innerHTML = `<strong>${esc(it.t)}</strong>${esc(it.c||'')}`; if (!lb.open) lb.showModal(); };
+const open = i => { cur = (i + all.length) % all.length; show(all[cur]); };
+const openItem = it => { cur = -1; show(it); };
+document.getElementById('lbn').onclick = () => cur >= 0 && open(cur + 1);
+document.getElementById('lbp').onclick = () => cur >= 0 && open(cur - 1);
+document.getElementById('lbx').onclick = () => lb.close();
+lb.addEventListener('click', e => { if (e.target === lb || e.target === li) lb.close(); });
+lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight' && cur >= 0) open(cur + 1); if (e.key === 'ArrowLeft' && cur >= 0) open(cur - 1); });
+const wipe = document.getElementById('wipe'), wx = document.getElementById('wipex');
+const setX = v => wipe.style.setProperty('--x', v + '%');
+wx.addEventListener('input', () => setX(wx.value));
+const drag = e => { const r = wipe.getBoundingClientRect(); const v = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); wx.value = v; setX(v); };
+wipe.addEventListener('pointerdown', e => { drag(e); wipe.setPointerCapture(e.pointerId); });
+wipe.addEventListener('pointermove', e => { if (e.buttons) drag(e); });
+}
+</script>
+</body>
+</html>
