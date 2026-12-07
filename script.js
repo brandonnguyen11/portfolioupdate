@@ -2,6 +2,16 @@
 // assets/projects/ and update the `image` path below.
 const projects = [
   {
+    name: "Photo2Scene",
+    role: "CS 4361 Team Project",
+    year: "2026",
+    logo: { text: "P2", color: "#b8913f" },
+    image: "photo2scene/img/hero.jpg",
+    href: "photo2scene/",
+    description:
+      "Turns one photo into a solid 3D model and places it in procedural worlds, rendered by a C++/OpenGL HDR deferred PBR renderer at ~10 ms a frame.",
+  },
+  {
     name: "Pipeline RCA Agent",
     role: "McLane",
     year: "2026",
